@@ -217,7 +217,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--fg);outline-off
  #overlay{padding:6px}#panel{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);padding:8px 16px 10px;width:min(560px,100%)}
  #title,#overlay:not([data-mode="menu"]) #title{font-size:26px}
  #tabs{margin:4px 0 8px;padding:2px}#tabs button{padding:4px;font-size:15px}
- .pane{margin-bottom:8px}.namerow,#mpStatus{display:none}#mpStatus[data-live="1"]{display:flex;padding:5px 10px}
+ .pane{margin-bottom:8px}.namerow,#mpStatus{display:none}#mpStatus[data-live="1"],#mpStatus[data-say]{display:flex;padding:5px 10px}
  .seg{margin-bottom:6px;padding:2px}.seg span{padding:4px}
  .codebox input{font-size:20px;padding:3px}.codebox .mini{padding:4px 12px}
  .mini.wide{margin-top:6px;padding:7px}
@@ -307,6 +307,9 @@ body.touch #bar,body.touch #mate i{width:auto;align-self:stretch;height:7px}
 #afill{position:absolute;left:0;bottom:0;height:45%;width:0;background:#7fc4ff}
 #feed{left:50%;top:52px;transform:translateX(-50%);text-align:center;font:700 15px var(--head);color:var(--fg);white-space:pre-line;line-height:1.5;opacity:.9}
 body.touch #feed{top:86px;font-size:12px}
+#netInfo{right:max(16px,env(safe-area-inset-right,0px));bottom:26px;font:600 12px system-ui,sans-serif;color:var(--dim)}
+body.touch #netInfo{left:50%;right:auto;bottom:4px;transform:translateX(-50%);font-size:10px}
+body.menu #netInfo{display:none}
 #zoom{position:absolute;left:50%;top:92px;translate:-50% 0;width:170px;z-index:2}
 </style>
 </head>
@@ -329,7 +332,7 @@ body.touch #feed{top:86px;font-size:12px}
  <div class="hud" id="score"><span id="youName">You</span><b id="youPts">0</b><i></i><b id="foePts">0</b><span id="foeName">Opponent</span></div>
  <div class="hud r" id="perf"><div class="lbl" id="fps"></div></div>
  <div class="hud l" id="hpBox" style="bottom:14px"><div class="big" id="hp">100</div><div class="lbl">Health</div><div id="bar"><div id="fill"></div><div id="afill"></div></div><div class="lbl" id="mate"><span id="mateTxt">Mate</span><i><b id="mateFill"></b></i></div></div>
- <div class="hud" id="feed"></div><input id="zoom" type="range" min="0.08" max="0.42" step="0.01" value="0.24" hidden aria-label="Scope zoom"><div class="hud" id="msg"></div>
+ <div class="hud" id="feed"></div><div class="hud" id="netInfo" aria-live="polite"></div><input id="zoom" type="range" min="0.08" max="0.42" step="0.01" value="0.24" hidden aria-label="Scope zoom"><div class="hud" id="msg"></div>
  <div id="viewfinder" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div><button type="button" class="camUI" id="bCam" hidden>Camera</button><button type="button" class="camUI" id="bShot" hidden aria-label="Take photo"></button><input class="camUI" id="camZoom" type="range" min="0" max="1" step="0.01" value="0" hidden aria-label="Camera zoom"><div class="hud" id="prompt" hidden></div>
  <div class="t" id="stick"><div id="knob"></div></div>
  <div class="t" id="bFire" role="button" aria-label="FIRE"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>FIRE</span></div><div class="t" id="bJump" role="button" aria-label="JUMP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l7-7 7 7M5 19l7-7 7 7"/></svg><span>JUMP</span></div><div class="t" id="bAim" role="button" aria-label="AIM"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg><span>AIM</span></div><div class="t" id="bLoad" role="button" aria-label="LOAD"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.5-5.4M17 2v5h-5"/></svg><span>LOAD</span></div><div class="t" id="bSwap" role="button" aria-label="GUN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg><span>GUN</span></div><div class="t" id="bNade" role="button" aria-label="BOMB"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="14" r="7"/><path d="M14 8l3-3M17 5l3 1M17 5l-1-3"/></svg><span>BOMB</span></div><div class="t" id="bUse" role="button" aria-label="Pick up" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1 11H5zM8 9a4 4 0 0 1 8 0"/></svg><span>USE</span></div><div class="t" id="bPause" role="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></div>
@@ -361,14 +364,14 @@ body.touch #feed{top:86px;font-size:12px}
    <div id="mpStatus" data-live="0" aria-live="polite"><span class="status-dot"></span>Not connected</div>
    <div class="seg" id="mpRole"><label><input type="radio" name="mprole" value="host" checked><span>Host</span></label><label><input type="radio" name="mprole" value="join"><span>Join</span></label></div>
    <div class="mpside" data-side="host">
-    <div class="codebox"><input id="mpCode" readonly placeholder="------" aria-label="Room code"><button type="button" class="mini" data-copy="mpCode">Copy</button></div>
+    <div class="codebox"><input id="mpCode" readonly placeholder="------" aria-label="Your room code"><button type="button" class="mini" data-copy="mpCode">Copy</button></div>
     <button type="button" class="mini wide" id="mpMake">Create room code</button>
    </div>
    <div class="mpside" data-side="join">
-    <div class="codebox"><input id="mpCodeIn" type="text" inputmode="text" enterkeyhint="go" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ROOM CODE" aria-label="Room code"></div>
+    <div class="codebox"><input id="mpCodeIn" type="text" inputmode="text" enterkeyhint="go" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ROOM CODE" aria-label="Room code"></div>
     <button type="button" class="mini wide" id="mpJoin">Join room</button>
    </div>
-   <button type="button" class="link" id="mpLeave">Disconnect</button>
+   <button type="button" class="link" id="mpLeave">Leave room</button>
   </section>
 
   <section class="pane" data-pane="controls">
@@ -418,6 +421,18 @@ body.touch #feed{top:86px;font-size:12px}
 </div>
 
 <script>
+/* ===== MULTIPLAYER SETUP (see SETUP.md) =====
+   supabaseKey must be the PUBLISHABLE (or legacy anon) key. Never put the service_role / secret key here.
+   Everything in this file is public once it is on GitHub Pages, including any TURN password below. */
+window.ENEMY_CONFIG = window.ENEMY_CONFIG || {
+  supabaseUrl: 'https://dgkmlwilldsuddjfknmv.supabase.co',
+  supabaseKey: 'sb_publishable_3NFQWQfaNbVXsiCO6zzbNA_n8OjZ68T',
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' }
+  ]
+};
+</script>
+<script>
 (()=>{
 const $=id=>document.getElementById(id);
 const AA=true; // WebGL MSAA on
@@ -434,10 +449,10 @@ const LAMPN=8,lampArr=new Float32Array(LAMPN*3).fill(999),NOLAMPS=new Float32Arr
 const lamps=[];
 const setLamp=(i,x,y,z)=>{lamps[i]=x;lamps[i+1]=y;lamps[i+2]=z;if(i+2<lampArr.length){lampArr[i]=x;lampArr[i+1]=y;lampArr[i+2]=z}};
 // PvP state: 'host' runs the world, 'guest' renders it and sends input
-const net={role:'off',want:'',pc:null,st:null,ev:null,t:0,pt:0,seq:0,sqS:null,gTok:3,gT:0,gNade:0,explore:false,foe:'Opponent',sc:[0,0],round:0,over:0};
+const net={role:'off',want:'',pc:null,st:null,ev:null,ch:null,chUp:false,room:'',seqRoom:0,n:'',myN:'',cand:[],sigQ:Promise.resolve(),hold:false,heard:0,t:0,pt:0,seq:0,sqS:null,gTok:3,gT:0,gNade:0,explore:false,foe:'Opponent',sc:[0,0],round:0,over:0};
 const r2=v=>Math.round(v*100)/100;
 const netEv=o=>{if(net.role!=='off'&&net.ev&&net.ev.readyState==='open')net.ev.send(JSON.stringify(o))};
-const netSt=o=>{if(net.role!=='off'&&net.st&&net.st.readyState==='open')net.st.send(JSON.stringify(o))};
+const netSt=o=>{if(net.role!=='off'&&net.st&&net.st.readyState==='open'&&net.st.bufferedAmount<16384)net.st.send(JSON.stringify(o))};
 const newerSeq=(a,b)=>a!==b&&((a-b)&65535)<32768;
 const WIN_ROUNDS=3,LOOT_BACK=20; // first to 3 rounds; a taken pickup returns after 20 s
 const MAIN_VS=`attribute vec3 p,n,c;uniform mat4 vp;varying vec3 W,N,C;varying float Gl;
@@ -1668,7 +1683,7 @@ const RARITY=['#d99a45','#4aa3ff','#6fe39a','#c77dff','#ffcf4a'];   // ammo, rif
 const lootCol=l=>l.k==='r'?'#6fb3ff':l.k==='h'?'#ff4d5e':l.k==='a'?RARITY[0]:RARITY[l.w];
 function makeLoot(seed){
  let s=(seed>>>0)||1;const r=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
- loot=[];lootBack=[];dropN=0;swapFor=null;let id=0;
+ loot=[];lootBack=[];gone={};dropN=0;swapFor=null;let id=0;
  const ok=(x,z)=>inside(x,z,4)&&!solids.some(q=>q.b<1.5&&x>q.x0-1&&x<q.x1+1&&z>q.z0-1&&z<q.z1+1)&&!loot.some(l=>Math.hypot(l.x-x,l.z-z)<13);
  const add=(x,z,near)=>{const v=r();let k='w',w;
   if(near)w=v<.55?1:2;else if(v<.26)w=1;else if(v<.5)w=2;else if(v<.64)w=3;else if(v<.72)w=4;else{k=v<.84?'a':v<.93?'h':'r';w=0}
@@ -1682,12 +1697,13 @@ function lootPrompt(l){const have=guns[l.w].owned,full=!have&&inv.length>=MAX_GU
  if(swapFor!==null&&swapFor===l.id)return touch()?'Choose a gun to replace (or tap USE to cancel)':`Press ${kn('gun2')} / ${kn('gun3')} to replace, or ${kn('shop')} to cancel`;
  const verb=have?'take ammo for':full?'swap a gun for':'pick up';
  return touch()?`Tap USE to ${verb} ${lootName(l).toUpperCase()}`:`${kn('shop')}: ${verb} ${lootName(l).toUpperCase()}`}
-function lootGone(i){const n=loot.findIndex(l=>l.id===i);if(n<0)return;const l=loot.splice(n,1)[0];if(!l.drop)lootBack.push({l,t:LOOT_BACK})}
+let gone={}; // pickups already taken this round
+function lootGone(i){const n=loot.findIndex(l=>l.id===i);if(n<0)return;const l=loot.splice(n,1)[0];gone[l.id]=l;if(!l.drop)lootBack.push({l,t:LOOT_BACK})}
 function giveAmmo(){let any=false;guns.forEach((g,i)=>{if(i&&g.owned&&g.res!==Infinity){g.res+=Math.ceil(WEAPONS[i].mag*1.5);any=true}});if(P.nades<M.nadeMax){P.nades++;any=true}return any}
 function takeGun(l,slot){
  const w=WEAPONS[l.w],g=guns[l.w];g.owned=true;g.clip=l.drop?l.clip:magSize(l.w);g.res=l.drop?l.res:Math.round(w.res*.5);
  inv[slot]=l.w;wi=l.w;P.reload=0;P.cool=.25;trigger=false}
-function collected(l,d){lootGone(l.id);netEv({t:'lt',i:l.id,d});clack();tone(500,1100,.18,'triangle',.12)}
+function collected(l,d){lootGone(l.id);netEv({t:'lt',r:net.round,i:l.id,d});clack();tone(500,1100,.18,'triangle',.12)}
 // three guns carried: the chosen one is left on the ground, with its ammo, where the new one was
 function replaceGun(slot){
  const l=nearLoot();if(!l||l.id!==swapFor){swapFor=null;return}
@@ -1715,9 +1731,9 @@ function updateSwap(l){
 function lootTick(dt){
  keep(lootBack,o=>{o.t-=dt;if(o.t>0)return true;loot.push(o.l);return false});
  if(!inMatch()||selfOut()||net.over>0||P.y>1.5)return;
- for(const l of loot)if(l.k==='a'&&Math.hypot(l.x-P.x,l.z-P.z)<1.3){giveAmmo();say('Ammo +1 magazine, +1 grenade',1.2);lootGone(l.id);netEv({t:'lt',i:l.id});tone(420,900,.15,'triangle',.1);break}
- for(const l of loot)if(l.k==='h'&&P.hp<M.maxHp&&Math.hypot(l.x-P.x,l.z-P.z)<1.3){if(net.role!=='guest')P.hp=Math.min(M.maxHp,P.hp+100);say('Health +100',1.2);lootGone(l.id);netEv({t:'lt',i:l.id,h:net.role==='guest'?1:0});tone(500,1100,.18,'triangle',.12);break}
- for(const l of loot)if(l.k==='r'&&P.armor<100&&Math.hypot(l.x-P.x,l.z-P.z)<1.3){P.armor=100;say('Armor +100',1.2);lootGone(l.id);netEv({t:'lt',i:l.id,a:net.role==='guest'?1:0});tone(420,1000,.18,'triangle',.12);break}}
+ for(const l of loot)if(l.k==='a'&&Math.hypot(l.x-P.x,l.z-P.z)<1.3){giveAmmo();say('Ammo +1 magazine, +1 grenade',1.2);lootGone(l.id);netEv({t:'lt',r:net.round,i:l.id});tone(420,900,.15,'triangle',.1);break}
+ for(const l of loot)if(l.k==='h'&&P.hp<M.maxHp&&Math.hypot(l.x-P.x,l.z-P.z)<1.3){if(net.role!=='guest')P.hp=Math.min(M.maxHp,P.hp+100);say('Health +100',1.2);lootGone(l.id);netEv({t:'lt',r:net.round,i:l.id,h:net.role==='guest'?1:0});tone(500,1100,.18,'triangle',.12);break}
+ for(const l of loot)if(l.k==='r'&&P.armor<100&&Math.hypot(l.x-P.x,l.z-P.z)<1.3){P.armor=100;say('Armor +100',1.2);lootGone(l.id);netEv({t:'lt',r:net.round,i:l.id,a:net.role==='guest'?1:0});tone(420,1000,.18,'triangle',.12);break}}
 const _lb=new Map();const lootRGB=h=>{let a=_lb.get(h);if(!a)_lb.set(h,a=rgb(h));return a};
 // a short four-point glint that winks over a pickup, turned to face the camera
 function glint(x,y,z,t,seed,col){
@@ -1776,7 +1792,7 @@ function reset(a,b,seed){
  P={x:a[0],y:0,z:a[1],vx:0,vz:0,vy:0,yaw:faceMid(a[0],a[1]),pitch:0,hp:M.maxHp,ground:true,bob:0,cool:0,reload:0,nades:3,calm:0,climb:0,down:false,safe:3,off:0,crh:0,cr:false,armor:0,mcool:0,fs:0,wasW:false};
  guns=WEAPONS.map((w,i)=>({clip:w.mag,res:w.res,owned:i<1}));inv=[0];swapFor=null;splats=[];holes=[];bloods=[];screenBlood=[];blasts=[];wi=0;parts=[];drops=[];nades=[];later=[];trails=[];
  barrels=barrelSpots.map(([x,z],i)=>{const s=barrelSolids[i],was=!s.h;s.x0=x-.45;s.x1=x+.45;s.z0=z-.45;s.z1=z+.45;s.h=1.2;s.b=0;if(was)reblock(s.x0,s.x1,s.z0,s.z1);return {x,z,hp:40,solid:s}});restoreRoadProps();
- B={x:b[0],y:0,z:b[1],tx:b[0],ty:0,tz:b[1],yaw:faceMid(b[0],b[1])+Math.PI,pitch:0,step:0,hp:M.maxHp,down:false,fall:0,hit:0,calm:0,moving:0,flash:0,safe:3,ping:0,
+ B={own:{0:1},mt:performance.now(),x:b[0],y:0,z:b[1],tx:b[0],ty:0,tz:b[1],yaw:faceMid(b[0],b[1])+Math.PI,pitch:0,step:0,hp:M.maxHp,down:false,fall:0,hit:0,calm:0,moving:0,flash:0,safe:3,ping:0,
   cool:1,clip:14,wi:0,nades:2,gT:5,rl:0,rlT:0,lootT:0,lootOff:0,vy:0,cr:0,armor:0,seeT:0,strafe:1,flip:1,stuckT:0,dodge:0,dx:0,dz:0,px:b[0],pz:b[1]};
  keys={};trigger=aiming=false;recoil=flashT=markT=hurtT=shake=0;touchCrouch=false;endStick();document.body.classList.remove('dying')}
 const BLOOD={'#7d1f2a':1,'#b4ff5a':1};
@@ -3133,7 +3149,7 @@ function toMenu(){setCam(false);if(net.explore){net.explore=false;net.role='off'
  show('menu','','First to 3 rounds wins. Invite a friend or explore the map on your own. Watch for snakes in the jungle.','Start match')}
 for(const id of ['quality','sens','inv','snd','bsize','myName','turnUrl','turnUser','turnPass'])$(id).addEventListener('change',saveSettings);
 $('quit').onclick=()=>{if(net.role==='guest')netClose();else{if(!net.explore)netEv({t:'menu'});toMenu();netUi()}};
-addEventListener('pagehide',()=>{if(!net.explore)netClose()});
+addEventListener('pagehide',()=>{if(!net.explore&&(net.room||net.role!=='off'))netClose()});
 const unlock=()=>{if(document.pointerLockElement)document.exitPointerLock()};
 function lock(){if(touch()||document.pointerLockElement)return;
  const plain=()=>{try{const r=view.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}};
@@ -3174,6 +3190,7 @@ function savePhoto(){camShot=false;const d=new Date(),n=v=>String(v).padStart(2,
 for(const [id,fn] of [['bCam',()=>setCam(!camOn)],['bShot',snap]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});
 $('camZoom').addEventListener('input',e=>setZoom(+e.target.value));$('camZoom').addEventListener('pointerdown',e=>e.stopPropagation());
 function startAction(a){
+  if(net.hold&&a!=='pause'&&a!=='map')return;
   if(a==='camera'){setCam(!camOn);return}
   if(camOn){if(a==='fire'){snap();return}if(a!=='jump'&&a!=='pause')return}
  switch(a){
@@ -3237,7 +3254,7 @@ for(const b of document.querySelectorAll('.t:not(#stick)')){b.addEventListener('
 let touchRun=0,touchCrouch=false,aimEls=[];
 // the six round buttons run whatever action they are mapped to; fire, aim (in hold mode) and sprint are held
 function tStart(a){
- if(state!=='play')return;
+ if(state!=='play'||net.hold)return;
  if(a==='aim'&&$('aimMode').value==='toggle')aiming=!aiming;
  else if(a==='sprint')touchRun++;
  else if(a==='crouch')touchCrouch=!touchCrouch;
@@ -3362,13 +3379,10 @@ buildBinds();applyTouchLook();
 
 
 /* ---------- PvP (2 players). The host runs the world, the guest sends input and renders snapshots ---------- */
-// STUN finds a direct route. A TURN relay (Settings, Advanced) is only needed when a network blocks direct links.
-const ice=()=>{const list=[{urls:['stun:stun.l.google.com:19302','stun:global.stun.twilio.com:3478']}],u=$('turnUrl').value.trim();if(u)list.push({urls:/^turns?:/.test(u)?u:'turn:'+u,username:$('turnUser').value,credential:$('turnPass').value});return {iceServers:list}};
-const mpSay=t=>{$('mpStatus').innerHTML='<span class="status-dot"></span>'+String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));};
+const mpSay=t=>{$('mpStatus').dataset.say='1';$('mpStatus').innerHTML='<span class="status-dot"></span>'+String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));};
 const fin=a=>Array.isArray(a)&&a.every(v=>typeof v==='number'&&Number.isFinite(v));
 const finVec=(a,n,max=FAR_EDGE)=>Array.isArray(a)&&a.length===n&&a.every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=max);
 const finScore=a=>Array.isArray(a)&&a.length===2&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=WIN_ROUNDS);
-function iceDone(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);res()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(res,6000)})}
 function setTab(t){const mode=$('overlay').dataset.mode,tb=document.querySelector('#tabs [data-tab="'+t+'"]');
  if(!tb||getComputedStyle(tb).display==='none')t=mode==='menu'?'match':'';
  $('overlay').dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});$('panel').scrollTop=0}
@@ -3377,49 +3391,208 @@ document.querySelectorAll('.pane').forEach(p=>{p.setAttribute('role','tabpanel')
 document.querySelectorAll('#tabs button').forEach(b=>{const p=document.querySelector('.pane[data-pane="'+b.dataset.tab+'"]');b.id='tab_'+b.dataset.tab;if(p){b.setAttribute('aria-controls',p.id);p.setAttribute('aria-labelledby',b.id)}});
 $('tabs').onkeydown=e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const bs=[...document.querySelectorAll('#tabs button')].filter(b=>b.offsetParent),i=bs.findIndex(b=>b.dataset.tab===$('overlay').dataset.tab),n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];setTab(n.dataset.tab);n.focus();e.preventDefault()};
 function netUi(){setTab($('overlay').dataset.tab);
- const mode=$('overlay').dataset.mode,s=$('start'),r=net.explore?'off':net.role;$('mpLeave').disabled=!net.pc;$('quit').hidden=mode==='menu'||(mode==='over'&&r==='off');$('mpStatus').dataset.live=r==='off'?'0':'1';$('explore').hidden=mode!=='menu'||r!=='off';
+ const mode=$('overlay').dataset.mode,s=$('start'),r=net.explore?'off':net.role;$('mpLeave').disabled=!(net.pc||net.room);$('quit').hidden=mode==='menu'||(mode==='over'&&r==='off');$('mpStatus').dataset.live=r==='off'?'0':'1';$('explore').hidden=mode!=='menu'||r!=='off';
  if(mode==='menu'){s.disabled=r!=='host';s.textContent=r==='host'?'Start match':r==='guest'?'Waiting for the host':'Waiting for player 2'}
  else if(mode==='over'){s.disabled=r==='guest';s.textContent=r==='guest'?'Waiting for the host':net.role==='host'?'Play again':'Main menu'}
  else s.disabled=false}
-function netClose(keepScreen){const pc=net.pc,was=net.role;net.pc=net.st=net.ev=null;net.role='off';net.explore=false;net.want='';sigClose();try{pc&&pc.close()}catch(e){}
+
+/* ----- settings from ENEMY_CONFIG (top of the file) ----- */
+const CFG=window.ENEMY_CONFIG||{};
+const SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
+const FORCE_RELAY=new URLSearchParams(location.search).get('relay')==='1'; // test switch: only use TURN
+const CONNECT_MS=25000,SILENT_MS=3500,LOST_MS=25000,WAIT_MS=600000;
+function iceServers(){
+ const list=Array.isArray(CFG.iceServers)?CFG.iceServers.slice():[{urls:'stun:stun.l.google.com:19302'}];
+ const u=$('turnUrl').value.trim(),user=$('turnUser').value,pass=$('turnPass').value;
+ if(u&&user&&pass)list.push({urls:/^turns?:/.test(u)?u:'turn:'+u,username:user,credential:pass});
+ return list}
+const hasTurn=()=>iceServers().some(s=>[].concat(s.urls).some(u=>/^turns?:/.test(u))&&s.username&&s.credential);
+function iceWhy(){
+ if(!hasTurn())return 'No direct route between the two networks, and no TURN relay is set up (Settings, Advanced).';
+ if(!net.sawRelay)return 'TURN unavailable: the relay did not answer or rejected the login. Check its address, user and password.';
+ return 'Could not open a connection, even through the TURN relay. A firewall may be blocking it.'}
+
+/* ----- Supabase: sign-in and room functions ----- */
+let sb=null,sbLoad=null,uid=null;
+const netFail=(code,msg)=>Object.assign(Error(msg||code),{code});
+const within=(p,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(netFail('unreachable')),ms);Promise.resolve(p).then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
+function secretKey(k){if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch(e){return false}}
+function loadLib(){
+ if(window.supabase&&window.supabase.createClient)return Promise.resolve();
+ return sbLoad||(sbLoad=within(new Promise((res,rej)=>{const s=document.createElement('script');s.src=SB_LIB;s.onload=res;s.onerror=()=>{s.remove();rej(netFail('unreachable'))};document.head.appendChild(s)}),12000).catch(e=>{sbLoad=null;throw e}))}
+async function signIn(){
+ const url=String(CFG.supabaseUrl||'').trim(),key=String(CFG.supabaseKey||'').trim();
+ if(!url||!key)throw netFail('not_configured');
+ if(secretKey(key))throw netFail('secret_key');
+ await loadLib();
+ if(!sb){
+  // one identity per tab, so two tabs on one computer count as two players
+  const store={getItem:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},setItem:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},removeItem:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+  sb=window.supabase.createClient(url,key,{auth:{storage:store,storageKey:'enemy-auth',detectSessionInUrl:false}})}
+ let {data}=await within(sb.auth.getSession(),10000);
+ if(!data.session){const r=await within(sb.auth.signInAnonymously(),10000);if(r.error)throw r.error;data=r.data}
+ uid=data.session.user.id;
+ await sb.realtime.setAuth()}
+async function rpc(fn,args){const {data,error}=await within(sb.rpc(fn,args),10000);if(error)throw error;return data}
+function explain(e){
+ const c=String(e&&e.code||''),m=String(e&&e.message||e);
+ if(c==='not_configured')return 'Multiplayer is not set up yet: add your Supabase URL and publishable key at the top of the file.';
+ if(c==='secret_key')return 'Stopped: that is a secret service key. Use the publishable (anon) key, and rotate the secret one.';
+ if(m.includes('invalid_code'))return 'Invalid room code. Codes are 6 letters and numbers.';
+ if(m.includes('room_not_found'))return 'Room not found. It may have expired; ask the host for a new code.';
+ if(m.includes('room_full'))return 'Room full. Two players are already in it.';
+ if(m.includes('own_room'))return 'That is your own room. Join from another tab or device.';
+ if(c==='anonymous_provider_disabled'||/anonymous sign-?ins? (are|is) disabled/i.test(m))return 'Supabase setup: turn on Anonymous sign-ins (Authentication settings).';
+ if(c==='PGRST202')return 'Supabase setup: run the SQL migration first.';
+ if(e&&e.status===429||c==='over_request_rate_limit')return 'Supabase rate limit reached. Wait a while and try again.';
+ if(c==='unreachable'||/fetch|network|abort/i.test(m))return 'Supabase unavailable. Check your internet connection, and that the project is not paused.';
+ return 'Multiplayer error: '+m}
+
+/* ----- room channel (signaling + presence) ----- */
+const sigSend=o=>{const ch=net.ch;if(ch&&net.chUp)Promise.resolve(ch.send({type:'broadcast',event:'sig',payload:{...o,from:uid}})).catch(()=>{})};
+function openChannel(code,role,seq){
+ let joined=false,lost=false;
+ return within(new Promise((res,rej)=>{
+  const ch=sb.channel('enemy:'+code,{config:{private:true,broadcast:{self:false},presence:{key:uid}}});net.ch=ch;
+  ch.on('broadcast',{event:'sig'},({payload:m})=>{if(seq!==net.seqRoom||!m||typeof m.k!=='string'||m.from===uid)return;
+    net.sigQ=net.sigQ.then(()=>seq===net.seqRoom&&onSignal(m,role)).catch(e=>console.warn('signal',e))});
+  ch.on('presence',{event:'leave'},({key})=>{if(seq!==net.seqRoom||key===uid||net.role!=='off')return;
+    if(role==='host'&&net.pc){dropPeer();freeSeat();mpSay('Player 2 left. Waiting for Player 2…');netUi()}});
+  ch.subscribe((status,err)=>{if(seq!==net.seqRoom)return;
+   net.chUp=status==='SUBSCRIBED';
+   if(net.chUp){Promise.resolve(ch.track({role})).catch(()=>{});res();
+    if(lost){lost=false;if(net.role==='off')mpSay(role==='host'?'Waiting for Player 2…':'Connecting…')}}
+   else if(joined&&net.role==='off'){lost=true;mpSay('Network interrupted: lost contact with Supabase. Reconnecting…')}
+   if(net.chUp)joined=true;
+   if(net.chUp){}
+   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')rej(netFail('unreachable',err&&err.message))})}),12000)}
+
+/* ----- peer connection ----- */
+function dropPeer(){clearTimeout(net.ct);const pc=net.pc;net.pc=net.st=net.ev=null;net.cand=[];net.n='';
+ if(pc){pc.onconnectionstatechange=pc.onicecandidate=pc.ondatachannel=null;try{pc.close()}catch(e){}}}
+function newPeer(n,role){
+ dropPeer();net.sawRelay=false;net.n=n;
+ const pc=new RTCPeerConnection({iceServers:iceServers(),iceTransportPolicy:FORCE_RELAY?'relay':'all'});net.pc=pc;net.want=role;
+ pc.onicecandidate=e=>{if(pc!==net.pc||!e.candidate)return;if(/ typ relay /.test(e.candidate.candidate))net.sawRelay=true;sigSend({k:'ice',n,c:e.candidate.toJSON()})};
+ pc.onconnectionstatechange=()=>{if(pc!==net.pc)return;const s=pc.connectionState;
+  if(net.role==='off'){if(s==='failed')connectFailed(iceWhy());else if(s==='connecting')mpSay('Connecting…')}
+  else if(s==='closed')netLost();
+  else if(s==='disconnected'||s==='failed')holdNet(true)};
+ net.ct=setTimeout(()=>{if(pc===net.pc&&net.role==='off')connectFailed('Connection timed out. '+iceWhy())},CONNECT_MS);
+ return pc}
+// the host keeps the room open for another try; the guest leaves it
+function connectFailed(msg){
+ if(net.want==='host'){dropPeer();freeSeat();mpSay(msg+' The room is still open.');netUi()}
+ else{netClose();mpSay(msg)}}
+async function addCand(){const pc=net.pc;while(pc&&pc===net.pc&&pc.remoteDescription&&net.cand.length){try{await pc.addIceCandidate(net.cand.shift())}catch(e){}}}
+async function sendOffer(restart){
+ const pc=net.pc,n=net.n;
+ if(pc.signalingState==='stable'){const o=await pc.createOffer(restart?{iceRestart:true}:undefined);if(pc!==net.pc)return;await pc.setLocalDescription(o)}
+ if(pc===net.pc&&pc.signalingState==='have-local-offer')sigSend({k:'offer',n,sdp:pc.localDescription.sdp})}
+async function onSignal(m,role){
+ if(m.k==='bye'){if(net.role!=='off')netLost(true);else if(role==='guest'){netClose();mpSay('The host closed the room.')}else{dropPeer();freeSeat();mpSay('Player 2 left. Waiting for Player 2…');netUi()}return}
+ if(typeof m.n!=='string')return;
+ if(role==='host'){
+  if(m.k==='hello'){
+   if(net.role!=='off'){if(m.n!==net.n)netLost(true);return} // the guest reloaded
+   if(m.n!==net.n){const pc=newPeer(m.n,'host');
+    net.st=pc.createDataChannel('st',{ordered:false,maxRetransmits:0});net.ev=pc.createDataChannel('ev');chanWire()}
+   await sendOffer(false);return}
+  if(m.n!==net.n||!net.pc)return;
+  if(m.k==='answer'&&net.pc.signalingState==='have-local-offer'){await net.pc.setRemoteDescription({type:'answer',sdp:m.sdp});await addCand()}
+  else if(m.k==='restart'&&net.role!=='off')await sendOffer(true)
+ }else{
+  if(m.n!==net.myN)return;
+  if(m.k==='offer'){
+   if(!net.pc){const pc=newPeer(m.n,'guest');pc.ondatachannel=e=>{if(e.channel.label==='st')net.st=e.channel;else net.ev=e.channel;if(net.st&&net.ev)chanWire()}}
+   const pc=net.pc;
+   if(!pc.remoteDescription||pc.remoteDescription.sdp!==m.sdp){await pc.setRemoteDescription({type:'offer',sdp:m.sdp});await pc.setLocalDescription(await pc.createAnswer());await addCand()}
+   if(pc===net.pc)sigSend({k:'answer',n:m.n,sdp:pc.localDescription.sdp});return}
+ }
+ if(m.k==='ice'&&m.n===net.n&&m.c&&net.cand.length<64){net.cand.push(m.c);await addCand()}
+ else if(m.k==='ice'&&role==='guest'&&!net.pc&&m.c&&net.cand.length<64){net.cand.push(m.c)}}
+
+/* ----- rooms ----- */
+let busy=false;
+const setBusy=v=>{busy=v;$('mpMake').disabled=$('mpJoin').disabled=v};
+async function hostInvite(){
+ if(busy)return;netClose();setBusy(true);const seq=net.seqRoom;
+ try{
+  $('mpCode').value='';mpSay('Making a room…');
+  await signIn();if(seq!==net.seqRoom)return;
+  const code=await rpc('enemy_create_room');if(seq!==net.seqRoom){rpc('enemy_leave_room',{p_code:code}).catch(()=>{});return}
+  net.room=code;net.want='host';
+  await openChannel(code,'host',seq);if(seq!==net.seqRoom)return;
+  $('mpCode').value=code;mpSay('Waiting for Player 2… Send your friend this code.');
+  net.rt=setTimeout(()=>{if(seq===net.seqRoom&&net.role==='off'){netClose();$('mpCode').value='';mpSay('The room expired. Create a new code.')}},WAIT_MS);
+ }catch(e){if(seq===net.seqRoom){netClose();mpSay(explain(e))}}
+ finally{setBusy(false);netUi()}}
+async function guestReply(){
+ if(busy)return;
+ const code=$('mpCodeIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){mpSay('Invalid room code. Codes are 6 letters and numbers.');return}
+ netClose();setBusy(true);const seq=net.seqRoom;
+ try{
+  mpSay('Looking for the room…');
+  await signIn();if(seq!==net.seqRoom)return;
+  await rpc('enemy_join_room',{p_code:code});if(seq!==net.seqRoom){rpc('enemy_leave_room',{p_code:code}).catch(()=>{});return}
+  net.room=code;net.want='guest';net.myN=Math.random().toString(36).slice(2,10);net.n=net.myN;
+  await openChannel(code,'guest',seq);if(seq!==net.seqRoom)return;
+  mpSay('Room found. Connecting to the host…');
+  const t0=performance.now(),hello=()=>{if(seq!==net.seqRoom||net.role!=='off')return;
+   if(performance.now()-t0>CONNECT_MS){connectFailed(net.pc?'Connection timed out. '+iceWhy():'The host did not answer. Check that their game is still open.');return}
+   if(!net.pc||!net.pc.remoteDescription)sigSend({k:'hello',n:net.myN});net.rt=setTimeout(hello,2000)};
+  hello();
+ }catch(e){if(seq===net.seqRoom){netClose();mpSay(explain(e))}}
+ finally{setBusy(false);netUi()}}
+function netClose(keepScreen){
+ const was=net.role,room=net.room,ch=net.ch;
+ if(ch){if(was!=='off')netEv({t:'bye'});sigSend({k:'bye'})}
+ net.seqRoom++;clearTimeout(net.rt);clearInterval(net.hb);net.sigQ=Promise.resolve();
+ dropPeer();net.ch=null;net.chUp=false;net.room='';net.role='off';net.explore=false;net.want='';net.hold=false;net.myN='';
+ $('netInfo').textContent='';
+ if(ch&&sb)setTimeout(()=>Promise.resolve(sb.removeChannel(ch)).catch(()=>{}),250); // let the goodbye leave first
+ if(room&&sb)rpc('enemy_leave_room',{p_code:room}).catch(()=>{}); // if this is lost, the room expires by itself
  if(!keepScreen&&was==='guest'&&state!=='menu')toMenu();netUi()}
 // the other side vanished: a running match is awarded to whoever stayed
-function netLost(){if(!net.pc)return;const was=net.role,running=inMatch();netClose(running);
- if(running)showResult(myIdx(),true);else if(was==='guest'&&state!=='menu')toMenu();
- mpSay(was==='guest'?'Disconnected from the host.':'Player 2 disconnected.');netUi()}
-function netUp(){if(net.role!=='off'||!net.want)return;net.role=net.want;net.pt=net.t=0;net.seq=0;net.sqS=null;net.gTok=3;net.gT=0;net.gNade=0;net.foe='Opponent';net.sc=[0,0];net.round=0;
+function netLost(left){if(net.role==='off')return;const was=net.role,running=inMatch();netClose(running);
+ if(running)showResult(myIdx(),true);else if(state!=='menu')toMenu();
+ $('mpCode').value='';
+ mpSay(left?(was==='guest'?'The host left.':'Player 2 left.'):(was==='guest'?'Network interrupted: lost the host.':'Player 2 disconnected.'));netUi()}
+// host: give the second seat back when the other player never got connected
+const freeSeat=()=>{if(net.want==='host'&&net.room&&sb)rpc('enemy_release_guest',{p_code:net.room}).catch(()=>{})};
+function netUp(){if(net.role!=='off'||!net.want||!net.st||!net.ev||net.st.readyState!=='open'||net.ev.readyState!=='open')return;
+ clearTimeout(net.ct);clearTimeout(net.rt);
+ net.role=net.want;net.pt=net.t=0;net.seq=0;net.sqS=null;net.gTok=3;net.gT=0;net.gNade=0;net.foe='Opponent';net.sc=[0,0];net.round=0;net.heard=performance.now();net.hold=false;net.rtt=0;net.route='';net.beats=0;
  netEv({t:'name',n:myName()==='You'?'':myName()});
- const msg=net.role==='host'?'Player 2 connected. Press Start match.':'Connected. Waiting for the host to start the match.';mpSay(msg);netUi()}
-function chanWire(){for(const ch of [net.st,net.ev]){ch.binaryType='arraybuffer';ch.onmessage=e=>netMsg(e.data)}
- net.ev.onclose=()=>{if(net.pc)netLost()};net.ev.onopen=netUp;if(net.ev.readyState==='open')netUp()}
-function pcWire(pc){pc.onconnectionstatechange=()=>{if(pc===net.pc&&(pc.connectionState==='failed'||pc.connectionState==='closed'))netLost()}}
-// One room code. The two browsers swap their connection info through a free public relay (ntfy.sh), keyed by the code, so nobody has to paste long blobs.
-const SIG='https://ntfy.sh/sbreach-',CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-let sig=null;
-function sigClose(){if(sig){clearTimeout(sig.t);try{sig.es&&sig.es.close()}catch(e){}sig=null}}
-const sigPost=(code,o)=>fetch(SIG+code,{method:'POST',body:JSON.stringify(o)}).then(r=>{if(!r.ok)throw Error('relay refused the message ('+r.status+')')});
-// listen on the room; fn gets each parsed message and returns true to stop listening
-function sigListen(code,since,fn,ms,onTimeout){
- const es=new EventSource(SIG+code+'/sse'+(since?'?since=all':''));sig={es,t:setTimeout(()=>{sigClose();onTimeout()},ms)};
- es.onmessage=e=>{let m;try{const d=JSON.parse(e.data);if(d.event!=='message')return;m=JSON.parse(d.message)}catch(_){return}if(m&&fn(m)){clearTimeout(sig&&sig.t);sigClose()}};
- return es}
-// keep the message small: IPv6 candidates are long and rarely needed
-const slim=d=>{let sdp=d.sdp;if(sdp.length>3000)sdp=sdp.replace(/^a=candidate:\S+ \d+ \S+ \d+ [0-9a-f]*:[0-9a-f:]+ .*\r?\n/gim,'');return {t:d.type,s:sdp}};
-async function hostInvite(){try{netClose();mpSay('Making a room…');const pc=new RTCPeerConnection(ice());net.pc=pc;net.want='host';pcWire(pc);
- net.st=pc.createDataChannel('st',{ordered:false,maxRetransmits:0});net.ev=pc.createDataChannel('ev');chanWire();
- const code=Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>CODE_CHARS[n%32]).join('');
- await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);
- sigListen(code,false,m=>{if(m.k!=='a'||pc!==net.pc)return false;pc.setRemoteDescription({type:m.t,sdp:m.s}).then(()=>{if(net.role==='off')mpSay('Connecting…')},e=>mpSay('Could not connect: '+e.message));return true},600000,()=>mpSay('The room timed out. Create a new code.'));
- await new Promise(r=>setTimeout(r,300));await sigPost(code,{k:'o',...slim(pc.localDescription)});
- $('mpCode').value=code;mpSay('Send this code to your friend. This page connects by itself when they join.')}catch(e){sigClose();mpSay('Could not create a room: '+e.message)}}
-async function guestReply(){try{const code=$('mpCodeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==8){mpSay('Enter the 8-character room code.');return}
- netClose();mpSay('Looking for the room…');const pc=new RTCPeerConnection(ice());net.pc=pc;net.want='guest';pcWire(pc);
- pc.ondatachannel=e=>{if(e.channel.label==='st')net.st=e.channel;else net.ev=e.channel;if(net.st&&net.ev)chanWire()};
- let offer=null;
- sigListen(code,true,m=>{if(m.k!=='o')return false;offer=m;
-  (async()=>{try{if(pc!==net.pc)return;await pc.setRemoteDescription({type:m.t,sdp:m.s});await pc.setLocalDescription(await pc.createAnswer());await iceDone(pc);
-   await sigPost(code,{k:'a',...slim(pc.localDescription)});mpSay('Joining the host…')}catch(e){mpSay('Could not join: '+e.message);netClose()}})();return true},15000,
-  ()=>{mpSay('No room found for that code. Check it and try again.');netClose()})}catch(e){sigClose();mpSay('Could not join: '+e.message);netClose()}}
+ clearInterval(net.hb);net.hb=setInterval(heartbeat,1000);
+ mpSay(net.role==='host'?'Player 2 connected. Press Start match.':'Connected. Waiting for the host to start the match.');netUi()}
+function chanWire(){for(const ch of [net.st,net.ev]){ch.onopen=netUp;ch.onmessage=e=>{if(ch===net.st||ch===net.ev)netMsg(e.data)}}
+ const ev=net.ev;ev.onclose=()=>{if(ev===net.ev)netLost()};netUp()}
+
+/* ----- keeping the link alive ----- */
+function netInfo(){$('netInfo').textContent=net.role==='off'?'':net.hold?'Reconnecting…':(net.route||'Connected')+(net.rtt?' · '+Math.round(net.rtt)+' ms':'')}
+function holdNet(v){if(net.hold===v||net.role==='off')return;net.hold=v;
+ if(v){net.tryAt=0;trigger=aiming=false;keys={};say('Connection interrupted. Reconnecting…',LOST_MS/1000);mpSay('Connection interrupted. Reconnecting…')}
+ else{say('Reconnected',1.6);$('msg').textContent='Reconnected';mpSay('Reconnected.')}
+ netInfo()}
+async function readRoute(){const pc=net.pc;if(!pc)return;try{const s=await pc.getStats();let pair=null;
+ s.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)pair=s.get(r.selectedCandidatePairId)});
+ if(!pair)s.forEach(r=>{if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded')pair=r});
+ if(pair){const a=s.get(pair.localCandidateId),b=s.get(pair.remoteCandidateId);net.route=(a&&a.candidateType==='relay')||(b&&b.candidateType==='relay')?'Relay (TURN)':'Direct'}}catch(e){}}
+function heartbeat(){
+ if(net.role==='off')return;
+ const now=performance.now(),quiet=now-net.heard;
+ netSt({t:'ping',s:Math.round(now)});
+ if(quiet>LOST_MS){netLost();return}
+ if(quiet>SILENT_MS)holdNet(true);
+ // try a fresh network route; the channels and the match state survive this
+ if(net.hold&&now>net.tryAt){net.tryAt=now+4000;if(net.role==='host')net.sigQ=net.sigQ.then(()=>net.pc&&sendOffer(true)).catch(()=>{});else sigSend({k:'restart',n:net.n})}
+ net.beats++;
+ if(net.beats%5===1)readRoute();
+ if(net.beats%60===0&&net.room)rpc('enemy_heartbeat',{p_code:net.room}).catch(()=>{});
+ netInfo()}
+
 document.querySelectorAll('[name=mprole]').forEach(r=>r.onchange=()=>{$('mpBox').dataset.role=r.value});$('mpBox').dataset.role='host';
 $('mpMake').onclick=hostInvite;$('mpJoin').onclick=guestReply;$('mpCodeIn').addEventListener('keydown',e=>{if(e.key==='Enter')guestReply()});
 
@@ -3431,7 +3604,7 @@ $('mpMake').onclick=hostInvite;$('mpJoin').onclick=guestReply;$('mpCodeIn').addE
  ci.addEventListener('pointerup',focusIt);ci.addEventListener('focus',()=>{setTimeout(()=>{fit();ci.scrollIntoView({block:'center'})},300)});
  ci.addEventListener('blur',()=>setTimeout(fit,50));
  if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}}
-$('mpLeave').onclick=()=>{netClose();$('mpCode').value=$('mpCodeIn').value='';mpSay('Disconnected.')};
+$('mpLeave').onclick=()=>{netClose();$('mpCode').value=$('mpCodeIn').value='';mpSay('You left the room.')};
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const t=$(b.dataset.copy);if(!t.value)return;try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();try{document.execCommand('copy')}catch(_){}}b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)});
 
 // ---- host side ----
@@ -3447,18 +3620,34 @@ function guestMayFire(w,o){const t=performance.now();net.gTok=Math.min(3,net.gTo
  if(net.gTok<1||Math.hypot(o[0]-B.tx,o[2]-B.tz)>10||o[1]<-1||o[1]>20)return false;net.gTok--;return true}
 function guestMayThrow(n){const t=performance.now();
  if(t<net.gNade||Math.hypot(n[3],n[4],n[5])>25||Math.hypot(n[0]-B.tx,n[2]-B.tz)>10)return false;net.gNade=t+400;return true}
+// the guest moves itself, but not faster than a person can run (with room for lag)
+function guestMayMove(x,z){const t=performance.now(),dt=Math.min(3,(t-(B.mt||0))/1000);
+ if(Math.hypot(x-B.tx,z-B.tz)>3+12*dt)return false;B.mt=t;return true}
+// a pickup counts only if it exists and the guest is standing near it
+function guestLoot(m){
+ const l=loot.find(x=>x.id===m.i)||gone[m.i];if(!l||B.down||Math.hypot(l.x-B.tx,l.z-B.tz)>5)return;
+ const here=loot.includes(l);
+ if(here&&l.k==='h'&&m.h&&mateUp())B.hp=Math.min(M.maxHp,B.hp+100);
+ if(here&&l.k==='r'&&m.a&&mateUp())B.armor=100;
+ if(l.k==='w')B.own[l.w]=1;
+ lootGone(m.i);
+ const d=m.d;if(here&&l.k==='w'&&d&&typeof d==='object'&&B.own[d.w]&&Math.hypot(d.x-l.x,d.z-l.z)<.1)addDrop(d)}
 // ---- messages ----
 function netMsg(raw){
  if(typeof raw!=='string'||raw.length>65536)return;
  let m;try{m=JSON.parse(raw)}catch(e){return}
  if(!m||typeof m !== 'object'||typeof m.t !== 'string')return;
+ net.heard=performance.now();if(net.hold)holdNet(false);
+ if(m.t==='ping'){netSt({t:'pong',s:m.s});return}
+ if(m.t==='pong'){if(Number.isFinite(m.s))net.rtt=Math.max(1,performance.now()-m.s);return}
+ if(m.t==='bye'){netLost(true);return}
  if(m.t==='name'){net.foe=typeof m.n==='string'?m.n.trim().replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,12)||'Opponent':'Opponent';return}
  if(net.role==='host'){
   const live=inMatch()&&m.r===net.round&&!B.down&&!(net.over>0);
-  if(m.t==='p'){if(m.r===net.round&&finVec([m.x,m.y,m.z],3)&&fin([m.yaw])&&fin([m.p])&&Math.abs(m.p)<=1.4){B.tx=m.x;B.tz=m.z;B.ty=m.y;B.yaw=m.yaw+Math.PI;B.mv=m.mv===1?1:0;B.pitch=clamp(m.p,-1.4,1.4);B.cr=m.c===1?1:0;B.wi=Number.isInteger(m.wi)&&m.wi>=0&&m.wi<WEAPONS.length?m.wi:0;B.rl=m.rl===1?1:0}}
-  else if(m.t==='lt'&&m.r===net.round&&Number.isInteger(m.i)){const l=loot.find(x=>x.id===m.i);if(l&&l.k==='h'&&m.h&&mateUp())B.hp=Math.min(M.maxHp,B.hp+100);if(l&&l.k==='r'&&m.a&&mateUp())B.armor=100;lootGone(m.i);if(m.d&&typeof m.d==='object')addDrop(m.d)}
+  if(m.t==='p'){if(m.r===net.round&&finVec([m.x,m.y,m.z],3)&&fin([m.yaw])&&fin([m.p])&&Math.abs(m.p)<=1.4&&guestMayMove(m.x,m.z)){B.tx=m.x;B.tz=m.z;B.ty=m.y;B.yaw=m.yaw+Math.PI;B.mv=m.mv===1?1:0;B.pitch=clamp(m.p,-1.4,1.4);B.cr=m.c===1?1:0;B.wi=Number.isInteger(m.wi)&&m.wi>=0&&m.wi<WEAPONS.length?m.wi:0;B.rl=m.rl===1?1:0}}
+  else if(m.t==='lt'&&m.r===net.round&&Number.isInteger(m.i))guestLoot(m);
   else if(m.t==='shot'&&live&&finVec(m.o,3)&&finVec(m.a,3,1)&&Number.isFinite(m.sm)&&m.sm>=0&&m.sm<=15&&Number.isInteger(m.wi)&&m.wi>=0&&m.wi<WEAPONS.length){
-   const w=WEAPONS[m.wi|0];if(w&&guestMayFire(w,m.o)){const l=Math.hypot(...m.a)||1;B.flash=.06;B.ping=2;B.safe=0;castShot(m.o,m.a.map(v=>v/l),w,clamp(m.sm,0,15),'remote');ally(Math.max(.25,1-Math.hypot(B.x-P.x,B.z-P.z)/25))}}
+   const w=WEAPONS[m.wi|0];if(w&&B.own[m.wi]&&guestMayFire(w,m.o)){const l=Math.hypot(...m.a)||1;B.flash=.06;B.ping=2;B.safe=0;castShot(m.o,m.a.map(v=>v/l),w,clamp(m.sm,0,15),'remote');ally(Math.max(.25,1-Math.hypot(B.x-P.x,B.z-P.z)/25))}}
   else if(m.t==='fall'&&live&&Number.isFinite(m.d)&&m.d>=0&&m.d<=120)hurtBuddy(clamp(m.d,0,120),B.x,B.z);
   else if(m.t==='melee'&&live&&fin([m.x,m.z,m.yaw])&&Math.abs(m.x)<=FAR_EDGE&&Math.abs(m.z)<=FAR_EDGE&&Math.abs(m.yaw)<=Math.PI*2&&performance.now()>gMelee){gMelee=performance.now()+500;
    const fx=-Math.sin(m.yaw),fz=-Math.cos(m.yaw),dx=P.x-B.tx,dz=P.z-B.tz,d=Math.hypot(dx,dz);
@@ -3492,7 +3681,7 @@ function applySnap(m){
  if(!inMatch()||m.r!==net.round)return;
  if(m.q!=null){if(!Number.isInteger(m.q)||m.q<0||m.q>65535)return;if(net.sqS!=null&&!newerSeq(m.q,net.sqS))return;net.sqS=m.q}
  const h=m.h,g=m.g;
- if(!Array.isArray(h)||h.length!==11||!finVec(h.slice(0,3),3)&&fin(h.slice(3,5))||h[4]<-1.4||h[4]>1.4||!Number.isInteger(h[5])||h[5]<0||h[5]>M.maxHp||!Number.isInteger(h[8])||h[8]<0||h[8]>=WEAPONS.length||!Array.isArray(g)||g.length!==3||!finVec(g,3,200)||g[0]<0||g[0]>M.maxHp||g[2]<0||g[2]>100)return;
+ if(!Array.isArray(h)||h.length!==11||!finVec(h.slice(0,3),3)||!fin(h.slice(3,5))||h[4]<-1.4||h[4]>1.4||!Number.isInteger(h[5])||h[5]<0||h[5]>M.maxHp||!Number.isInteger(h[8])||h[8]<0||h[8]>=WEAPONS.length||!Array.isArray(g)||g.length!==3||!finVec(g,3,200)||g[0]<0||g[0]>M.maxHp||g[2]<0||g[2]>100)return;
  B.tx=h[0];B.ty=h[1];B.tz=h[2];B.yaw=h[3]+Math.PI;B.pitch=clamp(h[4],-1.4,1.4);B.hp=h[5];B.down=!!h[6];B.mv=h[7];B.wi=h[8];B.cr=h[9]?1:0;B.rl=h[10]?1:0;
  P.hp=g[0];P.armor=g[2]||0;if(g[1]&&!P.down){P.down=true;trigger=aiming=false}
  if(!Array.isArray(m.d)||m.d.length>128)return;
@@ -3537,7 +3726,7 @@ let runtimeFault=false;const errTimes=[];
 const live=()=>state==='play'||(state==='paused'&&net.role==='host'&&!net.explore);
 // a hidden tab stops requestAnimationFrame; keep the host's world (and the guest's snapshots) alive from a timer
 let bgT=0;
-setInterval(()=>{if(!document.hidden||net.role!=='host'||!live()||contextLost||runtimeFault){bgT=0;return}
+setInterval(()=>{if(!document.hidden||net.role!=='host'||net.hold||!live()||contextLost||runtimeFault){bgT=0;return}
  const n0=performance.now(),dt=Math.min(.5,bgT?(n0-bgT)/1000:.1);bgT=n0;
  try{for(let i=0,n=Math.ceil(dt/.034);i<n&&live();i++)update(dt/n)}catch(e){console.error(e)}},100);
 function loop(now){
@@ -3547,7 +3736,7 @@ function loop(now){
   const rawDt=Math.min(.06,(now-last)/1000||0),dt=Math.min(.04,rawDt);last=now;
   tune(now-prev);prev=now;const resized=dirty;if(dirty)resize();
   if(state==='play'&&touch()&&portrait.matches)pause();
-  if(live()){const n=Math.max(1,Math.ceil(rawDt/.034));for(let i=0;i<n&&live();i++)update(rawDt/n)}else if(state==='menu'){P.yaw=menuYaw;P.pitch=-.04}
+  if(live()&&!net.hold){const n=Math.max(1,Math.ceil(rawDt/.034));for(let i=0;i<n&&live();i++)update(rawDt/n)}else if(state==='menu'){P.yaw=menuYaw;P.pitch=-.04}
   // a resize wipes the canvas, so that frame is always drawn; menus and the death screen never skip
   if(state==='menu'&&!resized&&menuHold>=3){}else{render();drawn++;if(state==='menu')menuHold++}
  }catch(err){
